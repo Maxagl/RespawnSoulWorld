@@ -7,6 +7,11 @@ public class RespawnSoulWorld : ModuleRules
 	public RespawnSoulWorld(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
+
+        // Project-wide compile-time switch for DrawDebug helpers.  Set this to
+        // true to retain debug drawing in a Shipping build when explicitly needed.
+        bool bEnableDrawDebug = Target.Configuration != UnrealTargetConfiguration.Shipping;
+        PublicDefinitions.Add($"RSW_ENABLE_DRAW_DEBUG={(bEnableDrawDebug ? 1 : 0)}");
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput",
         "GameplayTags",
@@ -23,6 +28,7 @@ public class RespawnSoulWorld : ModuleRules
         "AIModule",
         "DeveloperSettings",
         "PropertyPath",
+        "BulletSystem"
         });
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
