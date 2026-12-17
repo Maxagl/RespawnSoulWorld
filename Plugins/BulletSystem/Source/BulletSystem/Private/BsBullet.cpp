@@ -11,7 +11,9 @@
 #include "Engine/DataTable.h"
 #include "Engine/AssetManager.h"
 #include "Engine/StreamableManager.h"
+#include "NiagaraComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
+
 
 ABsBullet::ABsBullet()
 {
@@ -53,6 +55,55 @@ void ABsBullet::Init(const FBsBulletData& BulletData, const FTransform& SpawnTra
 				}
 
 				BulletMeshComponent->SetStaticMesh(Mesh);
+			}));
+	}
+
+
+    const FSoftObjectPath NiagaraPath = BulletData.NiagaraTrailSystem.ToSoftObjectPath();
+	if (!NiagaraPath.IsNull())
+	{
+		UAssetManager::GetStreamableManager().RequestAsyncLoad(
+			NiagaraPath,
+			FStreamableDelegate::CreateWeakLambda(this, [this, BulletData]() {
+				UNiagaraSystem* NiagaraSystem = BulletData.NiagaraTrailSystem.Get();
+				if (!NiagaraSystem)
+				{
+					return;
+				}
+				if (!NiagaraTrailComponent)
+				{
+					NiagaraTrailComponent = NewObject<UNiagaraComponent>(
+						this,
+						TEXT("BulletNiagaraTrail"));
+					NiagaraTrailComponent->SetupAttachment(RootComponent);
+					NiagaraTrailComponent->RegisterComponent();
+				}
+				NiagaraTrailComponent->SetAsset(NiagaraSystem);
+				NiagaraTrailComponent->Activate(true);
+			}));
+	}
+
+    const FSoftObjectPath NiagaraCorePath = BulletData.NiagaraCoreSystem.ToSoftObjectPath();
+	if (!NiagaraCorePath.IsNull())
+	{
+		UAssetManager::GetStreamableManager().RequestAsyncLoad(
+			NiagaraCorePath,
+			FStreamableDelegate::CreateWeakLambda(this, [this, BulletData]() {
+				UNiagaraSystem* NiagaraSystem = BulletData.NiagaraCoreSystem.Get();
+				if (!NiagaraSystem)
+				{
+					return;
+				}
+				if (!NiagaraCoreComponent)
+				{
+					NiagaraCoreComponent = NewObject<UNiagaraComponent>(
+						this,
+						TEXT("BulletNiagaraCore"));
+					NiagaraCoreComponent->SetupAttachment(RootComponent);
+					NiagaraCoreComponent->RegisterComponent();
+				}
+				NiagaraCoreComponent->SetAsset(NiagaraSystem);
+				NiagaraCoreComponent->Activate(true);
 			}));
 	}
 

@@ -12,6 +12,8 @@
 struct FBSComponentConfig;
 
 class UShapeComponent;
+class UNiagaraSystem;
+class UNiagaraComponent;
 class UBSBulletComponent;
 class UProjectileMovementComponent;
 
@@ -53,7 +55,7 @@ struct FBSComponentData
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BS|Bullet")
 	TSubclassOf<UBSBulletComponent> BulletComponentClass;
 
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BS|Bullet", meta = (BaseStruct = "/Script/BulletSystem.BSComponentConfig", ExcludeBaseStruct))
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BS|Bullet", meta = (BaseStruct = "/Script/BulletSystem.BSComponentConfig", ExcludeBaseStruct))
 	FInstancedStruct BulletComponentConfig;
 };
 
@@ -80,7 +82,13 @@ struct BULLETSYSTEM_API FBsBulletData : public FTableRowBase
 	UPROPERTY(EditAnyWhere, BlueprintReadWrite, Category = "BS|Bullet")
 	TSoftObjectPtr<UStaticMesh> BulletMesh;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BS|Bullet")
+	TSoftObjectPtr<UNiagaraSystem> NiagaraTrailSystem;
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BS|Bullet")
+	TSoftObjectPtr<UNiagaraSystem> NiagaraCoreSystem;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "BS|Bullet")
 	TArray<FBSComponentData> BulletComponents;
 };
 
@@ -113,6 +121,12 @@ private:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BS|Bullet", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UStaticMeshComponent> BulletMeshComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BS|Bullet", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UNiagaraComponent> NiagaraCoreComponent;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "BS|Bullet", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UNiagaraComponent> NiagaraTrailComponent;
 
 	void RegisterCollisionComponents(const FCollisionData& CollisionData);
 	void RegisterBulletComponents(const FBsBulletData& BulletData);

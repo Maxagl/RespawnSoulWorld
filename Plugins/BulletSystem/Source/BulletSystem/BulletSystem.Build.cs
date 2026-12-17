@@ -29,6 +29,7 @@ public class BulletSystem : ModuleRules
 				"CoreUObject",
 				"Engine",
 				"StructUtils",
+                "Niagara",
 				// ... add other public dependencies that you statically link with here ...
 			}
 			);

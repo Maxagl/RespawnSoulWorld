@@ -9,7 +9,7 @@
 
 struct FRswDamageCapture
 {
-    // ºê¸ÉµÄÊÂÇé£¬¶¨Òå
+    // ï¿½ï¿½Éµï¿½ï¿½ï¿½ï¿½é£¬ï¿½ï¿½ï¿½ï¿½
     // FProperty* AttackPowerProperty
     // FGameplayEffectAttributeCaptureDefinition AttackPowerDef
     DECLARE_ATTRIBUTE_CAPTUREDEF(AttackPower)
@@ -18,16 +18,16 @@ struct FRswDamageCapture
 
     FRswDamageCapture()
     {
-        // ºê¸ÉµÄÊÂÇé£¬²¶»ñÀàÀïÃæµÄÊôÐÔ£¬´øUPROPERTYµÄ¡£ËùÒÔÕâÀïÃû³ÆÒª¶ÔÉÏ£¬²»È»°ü³ö´íµÄ
+        // ï¿½ï¿½Éµï¿½ï¿½ï¿½ï¿½é£¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô£ï¿½ï¿½ï¿½UPROPERTYï¿½Ä¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½Ï£ï¿½ï¿½ï¿½È»ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
         // FProperty* AttackPowerProperty = FindFieldChecked<FProperty>(URswAttributeSet::StaticClass(),GET_MEMBER_NAME_CHECKED(URswAttributeSet,AttackPower)
-        // ºê¸ÉµÄÊÂÇé£¬
+        // ï¿½ï¿½Éµï¿½ï¿½ï¿½ï¿½é£¬
         // FGameplayEffectAttributeCaptureDefinition AttackPowerCaptureDefinition(AttackPowerProperty, EGameplayEffectAttributeCaptureSource::Source,false);
         DEFINE_ATTRIBUTE_CAPTUREDEF(URswAttributeSet, AttackPower, Source, false)
         DEFINE_ATTRIBUTE_CAPTUREDEF(URswAttributeSet, DefensePower, Target, false)
         DEFINE_ATTRIBUTE_CAPTUREDEF(URswAttributeSet, DamageTaken, Target, false)
     }
 };
-// º¯Êý¾Ö²¿¾²Ì¬±äÁ¿µ¥ÀýÄ£Ê½
+// ï¿½ï¿½ï¿½ï¿½ï¿½Ö²ï¿½ï¿½ï¿½Ì¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£Ê½
 static const FRswDamageCapture& GetRswDamageCapture()
 {
     static FRswDamageCapture RswDamageCapture;
@@ -65,7 +65,7 @@ void UGEExecCalc_DamageTaken::Execute_Implementation(const FGameplayEffectCustom
     EffectSpec.GetContext().GetInstigator();
     EffectSpec.GetContext().GetEffectCauser();*/
 
-    // ÕâÀïÁ½¸ötag·µ»Ø¿Õ
+    // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½tagï¿½ï¿½ï¿½Ø¿ï¿½
     FAggregatorEvaluateParameters EvaluateParameters;
     EvaluateParameters.SourceTags = EffectSpec.CapturedSourceTags.GetAggregatedTags();
     EvaluateParameters.TargetTags = EffectSpec.CapturedTargetTags.GetAggregatedTags();

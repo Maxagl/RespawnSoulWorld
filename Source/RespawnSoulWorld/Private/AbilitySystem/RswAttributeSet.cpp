@@ -22,7 +22,7 @@ URswAttributeSet::URswAttributeSet()
 }
 
 // PostGameplayEffectExecute(const FGameplayEffectModCallbackData & Data) only triggers after changes to the BaseValue of an Attribute from an instant GameplayEffect.
-// ×¢ÒâºóÃæÕâ¼¸¸öÌõ¼þ£¬Òª¸Ä±äbasevalue£¬ Í¬Ê±Ô¿³×instant gameplayeffect.
+// æ³¨æ„åŽé¢è¿™å‡ ä¸ªæ¡ä»¶ï¼Œè¦æ”¹å˜basevalueï¼Œ åŒæ—¶é’¥åŒ™instant gameplayeffect.
 void URswAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
 {
 
@@ -80,7 +80,7 @@ void URswAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbac
 
         SetCurrentHealth(NewCurrentHealth);
         GetWorld()->GetTimerManager().ClearTimer(DelayTimerHandle);
-        // ÉèÖÃÑÓ³Ù N Ãëºó¸üÐÂÑÓ³ÙÑªÌõ
+        // è®¾ç½®å»¶è¿Ÿ N ç§’åŽæ›´æ–°å»¶è¿Ÿè¡€æ¡
         GetWorld()->GetTimerManager().SetTimer(DelayTimerHandle, [this, PawnUIComponent]()
             {
                 this->UpdateDelayedHealth(PawnUIComponent);

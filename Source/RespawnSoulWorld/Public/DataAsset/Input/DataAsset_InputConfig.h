@@ -10,19 +10,19 @@
 class UInputAction;
 class UInputMappingContext;
 
-// Õâ¸östructÊÇÎªÁËÈÃInputTagºÍActionÒ»Ò»¶ÔÓ¦
+// ï¿½ï¿½ï¿½structï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½InputTagï¿½ï¿½ActionÒ»Ò»ï¿½ï¿½Ó¦
 USTRUCT(BlueprintType)
 struct FRswInputActionConfig
 {
     GENERATED_BODY()
 
 public:
-    // ÕâÀïµÄcategoriesÊÇÎªÁËÖ±½ÓÑ¡ÔñInputagÏÂÃæµÄ
+    // ï¿½ï¿½ï¿½ï¿½ï¿½categoriesï¿½ï¿½Îªï¿½ï¿½Ö±ï¿½ï¿½Ñ¡ï¿½ï¿½Inputagï¿½ï¿½ï¿½ï¿½ï¿½
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (Categories = "InputTag"))
     FGameplayTag InputTag;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-    UInputAction* InputAction;
+    TObjectPtr<UInputAction> InputAction;
     bool IsValid() const
     {
         return InputTag.IsValid() && InputAction;
@@ -30,7 +30,7 @@ public:
 };
 
 /**
- * 
+ *
  */
 UCLASS()
 class RESPAWNSOULWORLD_API UDataAsset_InputConfig : public UDataAsset

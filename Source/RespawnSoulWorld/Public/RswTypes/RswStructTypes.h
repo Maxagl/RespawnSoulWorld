@@ -7,7 +7,7 @@
 #include "RswStructTypes.generated.h"
 
 /**
- * 
+ *
  */
 class URswHeroLinkedAnimLayer;
 class UGameplayAbility;
@@ -20,24 +20,24 @@ struct FChargePhaseData
     GENERATED_BODY()
 
     UPROPERTY(EditAnywhere, meta = (Categories = "ChargeData"))
-    float MaxChargeTime;
+    float MaxChargeTime = 0.f;
 
     UPROPERTY(EditAnywhere, meta = (Categories = "ChargeData"))
-    float Phase1Threshold;
+    float Phase1Threshold = 0.f;
 
     UPROPERTY(EditAnywhere, meta = (Categories = "ChargeData"))
-    float Phase2Threshold;
+    float Phase2Threshold = 0.f;
 
     UPROPERTY(EditAnywhere, meta = (Categories = "ChargeData"))
-    float CooldownLight;
+    float CooldownLight = 0.f;
 
     UPROPERTY(EditAnywhere, meta = (Categories = "ChargeData"))
-    float CooldownHeavy;
+    float CooldownHeavy = 0.f;
 
     UPROPERTY(EditAnywhere)
     TSubclassOf<UGameplayEffect> EffectToApply;
 
-    // …其他如动画、VFX、音效、标签等
+    // 鈥﹀叾浠栧鍔ㄧ敾銆乂FX銆侀煶鏁堛�佹爣绛剧瓑
 };
 
 USTRUCT(BlueprintType)
@@ -76,7 +76,7 @@ struct FRswHeroWeaponData
     TSubclassOf<URswHeroLinkedAnimLayer> WeaponAnimLayerToLink;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
-    UInputMappingContext* WeaponInputMappingContext;
+    TObjectPtr<UInputMappingContext> WeaponInputMappingContext;
 
     UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, meta = (TitleProperty = "InputTag"))
     TArray<FRswHeroAbilitySet> DefaultWeaponAbilities;

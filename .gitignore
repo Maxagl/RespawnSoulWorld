@@ -1,20 +1,31 @@
+# Unreal Engine build & cache directories
 Binaries
 DerivedDataCache
 Intermediate
 Saved
-Content
+
+# Third-party / external plugins
 Plugins/KawaiiPhysics/
 Plugins/VRM4U/
 Plugins/Developer/
 Plugins/VisualStudioTools/
+
+# Local backups & AI tooling
+Backup/
+.codex/
+.mcp.json
+
+# IDE & project files
 .idea/
-.vscode
-.vs
+.vscode/
+.vs/
 *.VC.db
 *.opensdf
 *.opendb
 *.sdf
 *.sln
+*.slnx
 *.suo
 *.xcodeproj
 *.xcworkspace
+UpgradeLog.htm
