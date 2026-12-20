@@ -45,6 +45,7 @@ public:
 protected:
 	// ~Begin Apawn Interface
 	virtual void PossessedBy(AController* NewController) override;
+	virtual void OnRep_PlayerState() override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	// ~End Apawn Interface
 	virtual void BeginPlay() override;

@@ -16,7 +16,7 @@ void URswAbilitySystemComponent::OnAbilityInputPressed(const FGameplayTag& InInp
 
     for (const FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
     {
-        if (!AbilitySpec.DynamicAbilityTags.HasTagExact(InInputTag))
+        if (!AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InInputTag))
             continue;
 
         if (InInputTag.MatchesTag(RswGameplayTags::InputTag_Toggleable))
@@ -45,12 +45,12 @@ void URswAbilitySystemComponent::OnAbilityInputReleased(const FGameplayTag& InIn
     }
     for (const FGameplayAbilitySpec& AbilitySpec : GetActivatableAbilities())
     {
-        if (InInputTag.MatchesTag(RswGameplayTags::InputTag_SpecialCharacterAbility_Charge) && AbilitySpec.DynamicAbilityTags.HasTagExact(InInputTag) && AbilitySpec.IsActive())
+        if (InInputTag.MatchesTag(RswGameplayTags::InputTag_SpecialCharacterAbility_Charge) && AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InInputTag) && AbilitySpec.IsActive())
         {
             FGameplayEventData PayLoad{};
             UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(GetOwnerActor(), RswGameplayTags::Player_Event_Released_ChargeKey, PayLoad);
         }
-        else if (AbilitySpec.DynamicAbilityTags.HasTagExact(InInputTag) && AbilitySpec.IsActive())
+        else if (AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InInputTag) && AbilitySpec.IsActive())
         {
             CancelAbilityHandle(AbilitySpec.Handle);
         }
@@ -72,7 +72,7 @@ void URswAbilitySystemComponent::GrantHeroWeaponAbilities(const TArray<FRswHeroA
         FGameplayAbilitySpec AbilitySpec(AbilitySet.AbilityToGrant);
         AbilitySpec.SourceObject = GetAvatarActor();
         AbilitySpec.Level = ApplyLevel;
-        AbilitySpec.DynamicAbilityTags.AddTag(AbilitySet.InputTag);
+        AbilitySpec.GetDynamicSpecSourceTags().AddTag(AbilitySet.InputTag);
 
         OutGrantedAbilitySpecHandles.AddUnique(GiveAbility(AbilitySpec));
     }
@@ -85,7 +85,7 @@ void URswAbilitySystemComponent::GrantHeroWeaponAbilities(const TArray<FRswHeroA
         FGameplayAbilitySpec AbilitySpec(AbilitySet.AbilityToGrant);
         AbilitySpec.SourceObject = GetAvatarActor();
         AbilitySpec.Level = ApplyLevel;
-        AbilitySpec.DynamicAbilityTags.AddTag(AbilitySet.InputTag);
+        AbilitySpec.GetDynamicSpecSourceTags().AddTag(AbilitySet.InputTag);
 
         OutGrantedAbilitySpecHandles.AddUnique(GiveAbility(AbilitySpec));
     }

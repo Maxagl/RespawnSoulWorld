@@ -2,7 +2,6 @@
 
 
 #include "DataAsset/StartUpData/DataAsset_HeroStartUpDataBase.h"
-#include "AbilitySystem/Abilities/RswGameplayAbility.h"
 #include "AbilitySystem/RswAbilitySystemComponent.h"
 
 void UDataAsset_HeroStartUpDataBase::GiveToAbilitySystemComponent(URswAbilitySystemComponent* InASCToGive, int32 ApplyLevel)
@@ -16,7 +15,7 @@ void UDataAsset_HeroStartUpDataBase::GiveToAbilitySystemComponent(URswAbilitySys
         FGameplayAbilitySpec AbilitySpec(AbilitySet.AbilityToGrant);
         AbilitySpec.SourceObject = InASCToGive->GetAvatarActor();
         AbilitySpec.Level = ApplyLevel;
-        AbilitySpec.DynamicAbilityTags.AddTag(AbilitySet.InputTag);
+        AbilitySpec.GetDynamicSpecSourceTags().AddTag(AbilitySet.InputTag);
 
         InASCToGive->GiveAbility(AbilitySpec);
     }

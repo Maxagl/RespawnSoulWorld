@@ -18,12 +18,14 @@ enum class ERswAbilityActivationPolicy : uint8
 };
 
 /**
- * 
+ *
  */
 UCLASS()
 class RESPAWNSOULWORLD_API URswGameplayAbility : public UGameplayAbility
 {
 	GENERATED_BODY()
+public:
+	URswGameplayAbility();
 
 protected:
     //~ Begin UGameplayAbility Interface.

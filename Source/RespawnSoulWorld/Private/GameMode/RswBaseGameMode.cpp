@@ -19,3 +19,14 @@ void ARswBaseGameMode::GetSeamlessTravelActorList(bool bToTransition, TArray<AAc
 	Super::GetSeamlessTravelActorList(bToTransition, ActorList);
 	ActorList.Add(GameState->PlayerArray[0]->GetPlayerController());
 }
+
+void ARswBaseGameMode::PostLogin(APlayerController* NewPlayer)
+{
+	Super::PostLogin(NewPlayer);
+	PlayerControllers.Add(NewPlayer);
+}
+
+bool ARswBaseGameMode::ReadyToStartMatch_Implementation()
+{
+	return MaxNumPlayers == NumPlayers;
+}

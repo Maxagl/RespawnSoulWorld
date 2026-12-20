@@ -3,6 +3,9 @@
 
 #include "Components/Combat/HeroCombatComponent.h"
 #include "Items/Weapons/RswHeroWeapon.h"
+#include "Animinstances/Hero/RswHeroLinkedAnimLayer.h"
+#include "GameFramework/Character.h"
+#include "Components/SkeletalMeshComponent.h"
 
 #include "AbilitySystemBlueprintLibrary.h"
 #include "RswGameplayTags.h"
@@ -56,4 +59,49 @@ void UHeroCombatComponent::OnWeaponPulledFromTargetActor(AActor* InteractedActor
     //    RswGameplayTags::Player_Event_HitPause,
     //    FGameplayEventData()
     //);
+}
+
+void UHeroCombatComponent::OnEquippedWeaponReplicated()
+{
+    ACharacter* OwningCharacter = Cast<ACharacter>(GetOwner());
+    if (!OwningCharacter)
+    {
+        return;
+    }
+
+    USkeletalMeshComponent* MeshComp = OwningCharacter->GetMesh();
+    if (!MeshComp)
+    {
+        return;
+    }
+
+    TSubclassOf<URswHeroLinkedAnimLayer> DesiredAnimLayer = nullptr;
+    if (CurrentEquippedWeaponTag.IsValid())
+    {
+        ARswHeroWeapon* EquippedWeapon = GetHeroCurrentEquippedWeapon();
+        if (!EquippedWeapon)
+        {
+            // Weapon actor or ReplicatedCarriedWeapons may arrive in a later replication update.
+            return;
+        }
+
+        DesiredAnimLayer = EquippedWeapon->HeroWeaponData.WeaponAnimLayerToLink;
+    }
+
+    if (CurrentLinkedWeaponAnimLayer == DesiredAnimLayer)
+    {
+        return;
+    }
+
+    if (CurrentLinkedWeaponAnimLayer)
+    {
+        MeshComp->UnlinkAnimClassLayers(CurrentLinkedWeaponAnimLayer);
+        CurrentLinkedWeaponAnimLayer = nullptr;
+    }
+
+    if (DesiredAnimLayer)
+    {
+        MeshComp->LinkAnimClassLayers(DesiredAnimLayer);
+        CurrentLinkedWeaponAnimLayer = DesiredAnimLayer;
+    }
 }

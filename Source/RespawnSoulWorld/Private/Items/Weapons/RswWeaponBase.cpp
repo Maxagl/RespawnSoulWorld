@@ -22,6 +22,8 @@ ARswWeaponBase::ARswWeaponBase()
     WeaponCollisionBox->SetCollisionEnabled(ECollisionEnabled::NoCollision);
     WeaponCollisionBox->OnComponentBeginOverlap.AddUniqueDynamic(this, &ThisClass::OnCollisionBoxBeginOverlap);
     WeaponCollisionBox->OnComponentEndOverlap.AddUniqueDynamic(this, &ThisClass::OnCollisionBoxEndOverlap);
+
+	bReplicates = true;
 }
 
 void ARswWeaponBase::OnCollisionBoxBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)

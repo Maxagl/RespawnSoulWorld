@@ -8,9 +8,17 @@
 #include "RswGameplayTags.h"
 #include "AbilitySystemBlueprintLibrary.h"
 
+URswGameplayAbility::URswGameplayAbility()
+{
+	InstancingPolicy = EGameplayAbilityInstancingPolicy::InstancedPerActor;
+	bServerRespectsRemoteAbilityCancellation = true;
+	NetExecutionPolicy = EGameplayAbilityNetExecutionPolicy::LocalPredicted;
+	NetSecurityPolicy = EGameplayAbilityNetSecurityPolicy::ClientOrServer;
+}
+
 void URswGameplayAbility::OnGiveAbility(const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilitySpec& Spec)
 {
-    Super::OnGiveAbility(ActorInfo, Spec); 
+    Super::OnGiveAbility(ActorInfo, Spec);
 
     if (AbilityActivationPolicy == ERswAbilityActivationPolicy::OnGiven)
     {

@@ -21,14 +21,7 @@
 #include "Items//Weapons/RswWeaponBase.h"
 #include "AbilitySystem/RswAttributeSet.h"
 #include "Perception/AIPerceptionComponent.h"
-#include "Perception/AIPerceptionSystem.h"
-#include "RswFunctionLibrary.h"
-#include "Items/Doors/RswFogDoor.h"
 #include "BehaviorTree/BlackboardComponent.h"
-#include "RswFunctionLibrary.h"
-
-#include "RswDebugHelper.h"
-
 
 ARswEnemyCharacter::ARswEnemyCharacter()
 {
@@ -45,10 +38,13 @@ ARswEnemyCharacter::ARswEnemyCharacter()
     GetCharacterMovement()->BrakingDecelerationWalking = 1000.f;
 
     RswAbilitySystemComponent = CreateDefaultSubobject<URswAbilitySystemComponent>(TEXT("RswAbilitySystemComponent"));
+	RswAbilitySystemComponent->SetIsReplicated(true);
+	RswAbilitySystemComponent->SetReplicationMode(EGameplayEffectReplicationMode::Minimal);
     RswAttributeSet = CreateDefaultSubobject<URswAttributeSet>(TEXT("AttributeSet"));
 
     EnemyCombatComponent = CreateDefaultSubobject<UEnemyCombatComponent>("EnemyCombatComponent");
     EnemyUIComponent = CreateDefaultSubobject<UEnemyUIComponent>("EnemyUIComponent");
+	EnemyCombatComponent->SetIsReplicated(true);
 
     EnemyHealthWidgetComponent = CreateDefaultSubobject<UWidgetComponent>("EnemyHealthWidgetComponent");
     EnemyHealthWidgetComponent->SetupAttachment(GetMesh());
@@ -102,7 +98,7 @@ void ARswEnemyCharacter::HandleHeroEnterBossArea()
        BossAIController->RunBehaviorTree(BossAIController->BehaviorTreeAsset);
        URswFunctionLibrary::AddGameplayTagToActorIfNone(this, RswGameplayTags::Enemy_Boss_Event_EnterFogDoor);
    }
-   
+
 }
 
 void ARswEnemyCharacter::BossDiedDestroyDoor()
@@ -171,7 +167,7 @@ void ARswEnemyCharacter::Respawn()
             }
             if (UAIPerceptionComponent* Perception = AIC->GetPerceptionComponent())
             {
-                Perception->RequestStimuliListenerUpdate(); // Ç¿ÖÆË¢ÐÂ
+                Perception->RequestStimuliListenerUpdate(); // å¼ºåˆ¶åˆ·æ–°
             }
         }
     }
@@ -184,6 +180,8 @@ void ARswEnemyCharacter::BeginPlay()
     {
         HealthWidget->InitEnemyCreatedWidget(this);
     }
+
+	RswAbilitySystemComponent->InitAbilityActorInfo(this, this);
 }
 
 void ARswEnemyCharacter::PossessedBy(AController* NewController)
@@ -242,7 +240,7 @@ void ARswEnemyCharacter::ResetStatus()
         {
             Brain->StopLogic(TEXT("Dead"));
         }
-        
+
         if (UBlackboardComponent* BBC = AIC->GetBlackboardComponent())
         {
             BBC->ClearValue("TargetActor");

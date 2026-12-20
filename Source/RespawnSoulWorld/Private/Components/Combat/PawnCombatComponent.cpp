@@ -6,49 +6,36 @@
 #include "Components/BoxComponent.h"
 
 #include "RswDebugHelper.h"
+#include "Net/UnrealNetwork.h"
+
 void UPawnCombatComponent::RegisterSpawnedWeapon(FGameplayTag InWeaponTagToRegister, ARswWeaponBase* InWeaponToRegister, bool bRegisterAsEquippedWeapon, bool IsShield)
 {
+	AActor* Owner = GetOwner();
+
+	if (!Owner->HasAuthority())
+	{
+		return ;
+	}
 
     checkf(!CharacterCarriedWeaponMap.Contains(InWeaponTagToRegister), TEXT("A named named %s has already been added as carried weapon"), *InWeaponTagToRegister.ToString());
     check(InWeaponToRegister);
 
-    CharacterCarriedWeaponMap.Emplace(InWeaponTagToRegister, InWeaponToRegister);
+	CharacterCarriedWeaponMap.Emplace(InWeaponTagToRegister, InWeaponToRegister);
+	ReplicatedCarriedWeapons.Add({ InWeaponTagToRegister, InWeaponToRegister });
     if (bRegisterAsEquippedWeapon)
     {
         CurrentEquippedWeaponTag = InWeaponTagToRegister;
     }
-    //if (!IsShield)
-    //{
-    //    checkf(!CharacterCarriedWeaponMap.Contains(InWeaponTagToRegister), TEXT("A named named %s has already been added as carried weapon"), *InWeaponTagToRegister.ToString());
-    //    check(InWeaponToRegister);
 
-    //    CharacterCarriedWeaponMap.Emplace(InWeaponTagToRegister, InWeaponToRegister);
-    //    if (bRegisterAsEquippedWeapon)
-    //    {
-    //        CurrentEquippedWeaponTag = InWeaponTagToRegister;
-    //    }
-    //}
-    //else
-    //{
-    //    checkf(!CharacterCarriedShieldMap.Contains(InWeaponTagToRegister), TEXT("A named named %s has already been added as carried weapon"), *InWeaponTagToRegister.ToString());
-    //    check(InWeaponToRegister);
-
-    //    CharacterCarriedShieldMap.Emplace(InWeaponTagToRegister, InWeaponToRegister);
-    //    CurrentEquippedShieldTag = InWeaponTagToRegister;
-    //}
     InWeaponToRegister->OnWeaponHitTarget.BindUObject(this, &ThisClass::OnHitTargetActor);
     InWeaponToRegister->OnWeaponPulledFromTarget.BindUObject(this, &ThisClass::OnWeaponPulledFromTargetActor);
-
-
-    // const FString WeaponString = FString::Printf(TEXT("A weapon named: %s has been registered using the tag %s"), *InWeaponToRegister->GetName(), *InWeaponTagToRegister.ToString());
-    // Debug::Print(WeaponString);
 }
 
 ARswWeaponBase* UPawnCombatComponent::GetCharacterCarriedWeaponByTag(FGameplayTag InWeaponTagToGet) const
 {
     if (CharacterCarriedWeaponMap.Contains(InWeaponTagToGet))
     {
-        if (ARswWeaponBase* const* FoundWeapon = CharacterCarriedWeaponMap.Find(InWeaponTagToGet))
+        if (const TObjectPtr<ARswWeaponBase>* FoundWeapon = CharacterCarriedWeaponMap.Find(InWeaponTagToGet))
         {
             return *FoundWeapon;
         }
@@ -80,7 +67,7 @@ void UPawnCombatComponent::ToggleWeaponCollision(bool bShouldEnable, EToggleDama
         //TODO:Handle body collision boxes
         ToggleBodyCollsionBoxCollision(bShouldEnable, ToggleDamageType);
     }
-    
+
 }
 
 void UPawnCombatComponent::OnHitTargetActor(AActor* HitActor)
@@ -114,4 +101,35 @@ void UPawnCombatComponent::ToggleCurrentEquippedWeaponCollision(bool bShouldEnab
 
 void UPawnCombatComponent::ToggleBodyCollsionBoxCollision(bool bShouldEnable, EToggleDamageType ToggleDamageType)
 {
+}
+
+void UPawnCombatComponent::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(ThisClass, CurrentEquippedWeaponTag);
+	DOREPLIFETIME(ThisClass, CurrentEquippedShieldTag);
+	DOREPLIFETIME(ThisClass, ReplicatedCarriedWeapons);
+}
+
+void UPawnCombatComponent::OnEquippedWeaponReplicated()
+{
+}
+
+void UPawnCombatComponent::OnRep_CurrentEquippedWeaponTag()
+{
+	OnEquippedWeaponReplicated();
+}
+
+void UPawnCombatComponent::OnRep_CarriedWeapons()
+{
+	CharacterCarriedWeaponMap.Empty();
+	for (const FRswCarriedWeaponEntry& Entry : ReplicatedCarriedWeapons)
+	{
+		if (Entry.WeaponTag.IsValid() && Entry.Weapon)
+		{
+			CharacterCarriedWeaponMap.Emplace(Entry.WeaponTag, Entry.Weapon);
+		}
+	}
+
+	OnEquippedWeaponReplicated();
 }

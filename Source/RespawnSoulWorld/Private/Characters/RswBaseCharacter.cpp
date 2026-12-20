@@ -15,6 +15,7 @@ ARswBaseCharacter::ARswBaseCharacter()
 
     GetMesh()->bReceivesDecals = false;
     MotionWarpingComponent = CreateDefaultSubobject<UMotionWarpingComponent>(TEXT("MotionWarpingComponent"));
+	MotionWarpingComponent->SetIsReplicated(true);
 }
 
 UAbilitySystemComponent* ARswBaseCharacter::GetAbilitySystemComponent() const

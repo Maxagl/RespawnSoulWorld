@@ -15,7 +15,7 @@ class ATargetPoint;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnBossDead);
 /**
- * 
+ *
  */
 UCLASS()
 class RESPAWNSOULWORLD_API ARswEnemyCharacter : public ARswBaseCharacter

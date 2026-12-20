@@ -35,7 +35,7 @@ ARswHeroCharacter::ARswHeroCharacter()
 
 
 	PrimaryActorTick.bStartWithTickEnabled = false;
-	// ½ÇÉ«²»¸ú×Åcontroller×ª¶¯£¬ÒÆ¶¯Êó±ê²»»áÒÆ¶¯½ÇÉ«ÃæÏò
+	// è§’è‰²ä¸è·Ÿç€controllerè½¬åŠ¨ï¼Œç§»åŠ¨é¼ æ ‡ä¸ä¼šç§»åŠ¨è§’è‰²é¢å‘
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
 	bUseControllerRotationRoll = false;
@@ -45,21 +45,22 @@ ARswHeroCharacter::ARswHeroCharacter()
 
 	CameraBoom->TargetArmLength = 200.f;
 	CameraBoom->SocketOffset = FVector(0.f, 55.f, 65.f);
-	// Boom»á¸ú×Åcontroller×ª¶¯£¬ÒÆ¶¯Êó±ê£¬boom¾Í»áÒÆ¶¯
+	// Boomä¼šè·Ÿç€controllerè½¬åŠ¨ï¼Œç§»åŠ¨é¼ æ ‡ï¼Œboomå°±ä¼šç§»åŠ¨
 	CameraBoom->bUsePawnControlRotation = true;
 
 	FollowCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("FollowCamera"));
 	FollowCamera->SetupAttachment(CameraBoom);
-	// cameraÊÇ¸½ÊôµÄ£¬ËùÒÔcamera¸ú×Åconroller×ª¶¯£¬ÒÆ¶¯Êó±ê£¬ÕÕÏà»úµÄÎ»ÖÃ¾Í»á¸Ä±ä
+	// cameraæ˜¯é™„å±žçš„ï¼Œæ‰€ä»¥cameraè·Ÿç€conrollerè½¬åŠ¨ï¼Œç§»åŠ¨é¼ æ ‡ï¼Œç…§ç›¸æœºçš„ä½ç½®å°±ä¼šæ”¹å˜
 	FollowCamera->bUsePawnControlRotation = false;
 
 
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	GetCharacterMovement()->RotationRate = FRotator(0.f, 500.f, 0.f);
 	GetCharacterMovement()->MaxWalkSpeed = 500.f;
-	// ÕâÀï¾ö¶¨ÁËÄãµÄ½ÇÉ«ÊÇ·ñ¸ù¾ÝËÙ¶È·½ÏòÀ´×ªÏò
+	// è¿™é‡Œå†³å®šäº†ä½ çš„è§’è‰²æ˜¯å¦æ ¹æ®é€Ÿåº¦æ–¹å‘æ¥è½¬å‘
 	GetCharacterMovement()->bOrientRotationToMovement = true;
 	HeroCombatComponent = CreateDefaultSubobject<UHeroCombatComponent>(TEXT("HeroCombatComponent"));
+	HeroCombatComponent->SetIsReplicated(true);
 
 	HeroUIComponent = CreateDefaultSubobject<UHeroUIComponent>(TEXT("HeroUIComponent"));
 }
@@ -204,6 +205,20 @@ void ARswHeroCharacter::PossessedBy(AController* NewController)
 	}
 }
 
+void ARswHeroCharacter::OnRep_PlayerState()
+{
+	Super::OnRep_PlayerState();
+	ARswPlayerState* PS = GetPlayerState<ARswPlayerState>();
+	if (PS)
+	{
+		UAbilitySystemComponent* ASC = PS->GetAbilitySystemComponent();
+		if (ASC)
+		{
+			ASC->InitAbilityActorInfo(PS, this);
+		}
+	}
+}
+
 void ARswHeroCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	checkf(InputConfigDataAsset, TEXT("Forgot to assign a valid data asset as input config"));
@@ -267,7 +282,7 @@ void ARswHeroCharacter::Tick(float DeltaSeconds)
 				CurrentTime = 0.f;
 
 
-				// ÇåÀí²ÄÖÊ£¨¿ÉÑ¡£©
+				// æ¸…ç†æè´¨ï¼ˆå¯é€‰ï¼‰
 				FollowCamera->PostProcessSettings.WeightedBlendables.Array.RemoveAll(
 					[&](const FWeightedBlendable& Blendable) {
 						return Blendable.Object == PostEffectMID;

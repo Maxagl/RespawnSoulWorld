@@ -19,7 +19,7 @@ void UDataAsset_StartUpDataBase::GiveToAbilitySystemComponent(URswAbilitySystemC
             if (!EffectClass) continue;
 
             UGameplayEffect* EffectCDO = EffectClass->GetDefaultObject<UGameplayEffect>();
-            // 谁拥有这个ASC，谁就拿这个效果，applytoself
+            // 璋佹嫢鏈夎繖涓狝SC锛岃皝灏辨嬁杩欎釜鏁堟灉锛宎pplytoself
             InASCToGive->ApplyGameplayEffectToSelf(
                 EffectCDO,
                 ApplyLevel,

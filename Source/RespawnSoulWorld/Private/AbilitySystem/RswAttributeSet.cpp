@@ -10,6 +10,8 @@
 #include "Components/UI/HeroUIComponent.h"
 #include "AttributeSet.h"
 #include "RswDebugHelper.h"
+#include "Net/UnrealNetwork.h"
+
 URswAttributeSet::URswAttributeSet()
 {
     InitCurrentHealth(1.f);
@@ -21,28 +23,47 @@ URswAttributeSet::URswAttributeSet()
     InitDefensePower(1.f);
 }
 
+void URswAttributeSet::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+    DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, CurrentHealth, COND_None, REPNOTIFY_Always);
+    DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, GreyHealth, COND_None, REPNOTIFY_Always);
+    DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, MaxHealth, COND_None, REPNOTIFY_Always);
+    DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, CurrentRage, COND_None, REPNOTIFY_Always);
+    DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, MaxRage, COND_None, REPNOTIFY_Always);
+    DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, AttackPower, COND_None, REPNOTIFY_Always);
+    DOREPLIFETIME_CONDITION_NOTIFY(ThisClass, DefensePower, COND_None, REPNOTIFY_Always);
+}
+
 // PostGameplayEffectExecute(const FGameplayEffectModCallbackData & Data) only triggers after changes to the BaseValue of an Attribute from an instant GameplayEffect.
 // 注意后面这几个条件，要改变basevalue， 同时钥匙instant gameplayeffect.
 void URswAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbackData& Data)
 {
-
-    if (!CachedPawnUIInterface.IsValid())
-    {
-        CachedPawnUIInterface = TWeakInterfacePtr<IPawnUIInterface>(Data.Target.GetAvatarActor());
-    }
-    checkf(CachedPawnUIInterface.IsValid(), TEXT("%s didn't implement IPawnUIInterface"), *Data.Target.GetAvatarActor()->GetActorNameOrLabel());
-
-    UPawnUIComponent* PawnUIComponent = CachedPawnUIInterface->GetPawnUIComponent();
-
-    checkf(PawnUIComponent, TEXT("Couldn't extract a PawnUIComponent from %s"), *Data.Target.GetAvatarActor()->GetActorNameOrLabel());
+    AActor* TargetAvatarActor = Data.Target.GetAvatarActor();
+    IPawnUIInterface* PawnUIInterface = GetPawnUIInterface(TargetAvatarActor);
+    UPawnUIComponent* PawnUIComponent = PawnUIInterface ? PawnUIInterface->GetPawnUIComponent() : nullptr;
 
     if (Data.EvaluatedData.Attribute == GetCurrentHealthAttribute())
     {
-        // Debug::Print(FString("I am real life, clamp"));
         const float NewCurrentHealth = FMath::Clamp(GetCurrentHealth(), 0.f, GetMaxHealth());
 
         SetCurrentHealth(NewCurrentHealth);
-        PawnUIComponent->OnCurrentHealthChanged.Broadcast(GetCurrentHealth() / GetMaxHealth());
+        BroadcastHealthChanged(TargetAvatarActor);
+    }
+
+    if (Data.EvaluatedData.Attribute == GetGreyHealthAttribute())
+    {
+        const float NewGreyHealth = FMath::Clamp(GetGreyHealth(), 0.f, GetMaxHealth());
+
+        SetGreyHealth(NewGreyHealth);
+        BroadcastGreyHealthChanged(TargetAvatarActor);
+    }
+
+    if (Data.EvaluatedData.Attribute == GetMaxHealthAttribute())
+    {
+        BroadcastHealthChanged(TargetAvatarActor);
+        BroadcastGreyHealthChanged(TargetAvatarActor);
     }
 
     if (Data.EvaluatedData.Attribute == GetCurrentRageAttribute())
@@ -51,66 +72,195 @@ void URswAttributeSet::PostGameplayEffectExecute(const FGameplayEffectModCallbac
 
         SetCurrentRage(NewCurrentRage);
 
-        if (GetCurrentRage() == GetMaxRage())
+        if (TargetAvatarActor)
         {
-            URswFunctionLibrary::AddGameplayTagToActorIfNone(Data.Target.GetAvatarActor(), RswGameplayTags::Player_Status_Rage_Full);
-        }
-        else if (GetCurrentRage() == 0.f)
-        {
-            URswFunctionLibrary::AddGameplayTagToActorIfNone(Data.Target.GetAvatarActor(), RswGameplayTags::Player_Status_Rage_None);
-        }
-        else
-        {
-            URswFunctionLibrary::RemoveGameplayTagFromActorIfFound(Data.Target.GetAvatarActor(), RswGameplayTags::Player_Status_Rage_Full);
-            URswFunctionLibrary::RemoveGameplayTagFromActorIfFound(Data.Target.GetAvatarActor(), RswGameplayTags::Player_Status_Rage_None);
+            if (GetCurrentRage() == GetMaxRage())
+            {
+                URswFunctionLibrary::AddGameplayTagToActorIfNone(TargetAvatarActor, RswGameplayTags::Player_Status_Rage_Full);
+            }
+            else if (GetCurrentRage() == 0.f)
+            {
+                URswFunctionLibrary::AddGameplayTagToActorIfNone(TargetAvatarActor, RswGameplayTags::Player_Status_Rage_None);
+            }
+            else
+            {
+                URswFunctionLibrary::RemoveGameplayTagFromActorIfFound(TargetAvatarActor, RswGameplayTags::Player_Status_Rage_Full);
+                URswFunctionLibrary::RemoveGameplayTagFromActorIfFound(TargetAvatarActor, RswGameplayTags::Player_Status_Rage_None);
+            }
         }
 
-        if (UHeroUIComponent* HeroUIComponent = CachedPawnUIInterface->GetHeroUIComponent())
-        {
-            HeroUIComponent->OnCurrentRageChanged.Broadcast(GetCurrentRage() / GetMaxRage());
-        }
+        BroadcastRageChanged(TargetAvatarActor);
+    }
+
+    if (Data.EvaluatedData.Attribute == GetMaxRageAttribute())
+    {
+        BroadcastRageChanged(TargetAvatarActor);
     }
 
     if (Data.EvaluatedData.Attribute == GetDamageTakenAttribute())
     {
         const float OldHealth = GetCurrentHealth();
         const float DamageDone = GetDamageTaken();
+        SetDamageTaken(0.f);
 
         const float NewCurrentHealth = FMath::Clamp(OldHealth - DamageDone, 0.f, GetMaxHealth());
 
         SetCurrentHealth(NewCurrentHealth);
-        GetWorld()->GetTimerManager().ClearTimer(DelayTimerHandle);
-        // 设置延迟 N 秒后更新延迟血条
-        GetWorld()->GetTimerManager().SetTimer(DelayTimerHandle, [this, PawnUIComponent]()
-            {
-                this->UpdateDelayedHealth(PawnUIComponent);
-            }, 1.0f, false);
 
-        // Debug::Print(FString::SanitizeFloat(GetWorld()->GetTimeSeconds() - PassedTime));
-        PassedTime = GetWorld()->GetTimeSeconds();
-        // Debug::Print(FString("I am damaged"));
-        //const FString DebugString = FString::Printf(
-        //    TEXT("Old Health: %f, Damage Done: %f, NewCurrentHealth: %f"),
-        //    OldHealth,
-        //    DamageDone,
-        //    NewCurrentHealth
-        //);
-
-        //Debug::Print(DebugString, FColor::Green);
-
-        //TODO::Notify the UI 
-        PawnUIComponent->OnCurrentHealthChanged.Broadcast(GetCurrentHealth() / GetMaxHealth());
-
-        //TODO::Handle character death
-        if (GetCurrentHealth() == 0.f)
+        if (UWorld* World = GetWorld())
         {
-            URswFunctionLibrary::AddGameplayTagToActorIfNone(Data.Target.GetAvatarActor(), RswGameplayTags::Shared_Status_Dead);
+            World->GetTimerManager().ClearTimer(DelayTimerHandle);
+            TWeakObjectPtr<URswAttributeSet> WeakThis(this);
+            TWeakObjectPtr<UPawnUIComponent> WeakUIComponent(PawnUIComponent);
+            // 设置延迟 N 秒后更新延迟血条
+            World->GetTimerManager().SetTimer(DelayTimerHandle, [WeakThis, WeakUIComponent]()
+                {
+                    if (WeakThis.IsValid())
+                    {
+                        WeakThis->UpdateDelayedHealth(WeakUIComponent.Get());
+                    }
+                }, 1.0f, false);
+
+            PassedTime = World->GetTimeSeconds();
+        }
+
+        BroadcastHealthChanged(TargetAvatarActor);
+
+        if (TargetAvatarActor && GetCurrentHealth() == 0.f)
+        {
+            URswFunctionLibrary::AddGameplayTagToActorIfNone(TargetAvatarActor, RswGameplayTags::Shared_Status_Dead);
         }
     }
 }
 
 void URswAttributeSet::UpdateDelayedHealth(UPawnUIComponent* PawnUIComponent)
 {
-    GreyHealth = CurrentHealth;
-    PawnUIComponent->OnGreyHealthChanged.Broadcast(GetGreyHealth() / GetMaxHealth());
+    SetGreyHealth(GetCurrentHealth());
+
+    if (PawnUIComponent && GetMaxHealth() > 0.f)
+    {
+        PawnUIComponent->OnGreyHealthChanged.Broadcast(GetGreyHealth() / GetMaxHealth());
+    }
+    else
+    {
+        BroadcastGreyHealthChanged();
+    }
+}
+
+void URswAttributeSet::OnRep_CurrentHealth(const FGameplayAttributeData& OldCurrentHealth)
+{
+    GAMEPLAYATTRIBUTE_REPNOTIFY(URswAttributeSet, CurrentHealth, OldCurrentHealth);
+    BroadcastHealthChanged();
+}
+
+void URswAttributeSet::OnRep_GreyHealth(const FGameplayAttributeData& OldGreyHealth)
+{
+    GAMEPLAYATTRIBUTE_REPNOTIFY(URswAttributeSet, GreyHealth, OldGreyHealth);
+    BroadcastGreyHealthChanged();
+}
+
+void URswAttributeSet::OnRep_MaxHealth(const FGameplayAttributeData& OldMaxHealth)
+{
+    GAMEPLAYATTRIBUTE_REPNOTIFY(URswAttributeSet, MaxHealth, OldMaxHealth);
+    BroadcastHealthChanged();
+    BroadcastGreyHealthChanged();
+}
+
+void URswAttributeSet::OnRep_CurrentRage(const FGameplayAttributeData& OldCurrentRage)
+{
+    GAMEPLAYATTRIBUTE_REPNOTIFY(URswAttributeSet, CurrentRage, OldCurrentRage);
+    BroadcastRageChanged();
+}
+
+void URswAttributeSet::OnRep_MaxRage(const FGameplayAttributeData& OldMaxRage)
+{
+    GAMEPLAYATTRIBUTE_REPNOTIFY(URswAttributeSet, MaxRage, OldMaxRage);
+    BroadcastRageChanged();
+}
+
+void URswAttributeSet::OnRep_AttackPower(const FGameplayAttributeData& OldAttackPower)
+{
+    GAMEPLAYATTRIBUTE_REPNOTIFY(URswAttributeSet, AttackPower, OldAttackPower);
+}
+
+void URswAttributeSet::OnRep_DefensePower(const FGameplayAttributeData& OldDefensePower)
+{
+    GAMEPLAYATTRIBUTE_REPNOTIFY(URswAttributeSet, DefensePower, OldDefensePower);
+}
+
+IPawnUIInterface* URswAttributeSet::GetPawnUIInterface(AActor* InAvatarActor)
+{
+    AActor* AvatarActor = InAvatarActor;
+    if (!AvatarActor)
+    {
+        if (UAbilitySystemComponent* ASC = GetOwningAbilitySystemComponent())
+        {
+            AvatarActor = ASC->GetAvatarActor();
+        }
+    }
+
+    if (!AvatarActor)
+    {
+        AvatarActor = GetOwningActor();
+    }
+
+    if (!AvatarActor)
+    {
+        return nullptr;
+    }
+
+    if (!CachedPawnUIInterface.IsValid() || CachedPawnUIInterface.GetObject() != AvatarActor)
+    {
+        CachedPawnUIInterface = TWeakInterfacePtr<IPawnUIInterface>(AvatarActor);
+    }
+
+    return CachedPawnUIInterface.Get();
+}
+
+void URswAttributeSet::BroadcastHealthChanged(AActor* InAvatarActor)
+{
+    if (GetMaxHealth() <= 0.f)
+    {
+        return;
+    }
+
+    if (IPawnUIInterface* PawnUIInterface = GetPawnUIInterface(InAvatarActor))
+    {
+        if (UPawnUIComponent* PawnUIComponent = PawnUIInterface->GetPawnUIComponent())
+        {
+            PawnUIComponent->OnCurrentHealthChanged.Broadcast(GetCurrentHealth() / GetMaxHealth());
+        }
+    }
+}
+
+void URswAttributeSet::BroadcastGreyHealthChanged(AActor* InAvatarActor)
+{
+    if (GetMaxHealth() <= 0.f)
+    {
+        return;
+    }
+
+    if (IPawnUIInterface* PawnUIInterface = GetPawnUIInterface(InAvatarActor))
+    {
+        if (UPawnUIComponent* PawnUIComponent = PawnUIInterface->GetPawnUIComponent())
+        {
+            PawnUIComponent->OnGreyHealthChanged.Broadcast(GetGreyHealth() / GetMaxHealth());
+        }
+    }
+}
+
+void URswAttributeSet::BroadcastRageChanged(AActor* InAvatarActor)
+{
+    if (GetMaxRage() <= 0.f)
+    {
+        return;
+    }
+
+    if (IPawnUIInterface* PawnUIInterface = GetPawnUIInterface(InAvatarActor))
+    {
+        if (UHeroUIComponent* HeroUIComponent = PawnUIInterface->GetHeroUIComponent())
+        {
+            HeroUIComponent->OnCurrentRageChanged.Broadcast(GetCurrentRage() / GetMaxRage());
+        }
+    }
 }

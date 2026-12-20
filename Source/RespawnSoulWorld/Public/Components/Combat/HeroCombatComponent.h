@@ -8,6 +8,7 @@
 
 
 class ARswHeroWeapon;
+class URswHeroLinkedAnimLayer;
 /**
  * 
  */
@@ -27,4 +28,11 @@ public:
 
     virtual void OnHitTargetActor(AActor* HitActor) override;
     virtual void OnWeaponPulledFromTargetActor(AActor* InteractedActor) override;
+
+protected:
+    virtual void OnEquippedWeaponReplicated() override;
+
+private:
+    UPROPERTY(Transient)
+    TSubclassOf<URswHeroLinkedAnimLayer> CurrentLinkedWeaponAnimLayer;
 };
