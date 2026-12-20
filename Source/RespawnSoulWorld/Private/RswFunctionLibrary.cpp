@@ -17,36 +17,54 @@
 
 URswAbilitySystemComponent* URswFunctionLibrary::NativeGetRswASCFromActor(AActor* InActor)
 {
-	check(InActor);
+	if (!InActor)
+	{
+		return nullptr;
+	}
 
-	return CastChecked<URswAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(InActor));
+	return Cast<URswAbilitySystemComponent>(UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(InActor));
 }
 
 void URswFunctionLibrary::AddGameplayTagToActorIfNone(AActor* InActor, FGameplayTag TagToAdd)
 {
-	URswAbilitySystemComponent* ASC = NativeGetRswASCFromActor(InActor);
-
-	if (!ASC->HasMatchingGameplayTag(TagToAdd))
+	if (!InActor || !InActor->HasAuthority() || !TagToAdd.IsValid())
 	{
-		ASC->AddLooseGameplayTag(TagToAdd);
+		return;
+	}
+
+	if (URswAbilitySystemComponent* ASC = NativeGetRswASCFromActor(InActor))
+	{
+		if (!ASC->HasMatchingGameplayTag(TagToAdd))
+		{
+			UAbilitySystemBlueprintLibrary::AddLooseGameplayTags(InActor, FGameplayTagContainer(TagToAdd), true);
+		}
 	}
 }
 
 void URswFunctionLibrary::RemoveGameplayTagFromActorIfFound(AActor* InActor, FGameplayTag TagToRemove)
 {
-	URswAbilitySystemComponent* ASC = NativeGetRswASCFromActor(InActor);
-
-	if (ASC->HasMatchingGameplayTag(TagToRemove))
+	if (!InActor || !InActor->HasAuthority() || !TagToRemove.IsValid())
 	{
-		ASC->RemoveLooseGameplayTag(TagToRemove);
+		return;
+	}
+
+	if (URswAbilitySystemComponent* ASC = NativeGetRswASCFromActor(InActor))
+	{
+		if (ASC->HasMatchingGameplayTag(TagToRemove))
+		{
+			UAbilitySystemBlueprintLibrary::RemoveLooseGameplayTags(InActor, FGameplayTagContainer(TagToRemove), true);
+		}
 	}
 }
 
 bool URswFunctionLibrary::NativeDoesActorHaveTag(AActor* InActor, FGameplayTag TagToCheck)
 {
-	URswAbilitySystemComponent* ASC = NativeGetRswASCFromActor(InActor);
+	if (URswAbilitySystemComponent* ASC = NativeGetRswASCFromActor(InActor))
+	{
+		return ASC->HasMatchingGameplayTag(TagToCheck);
+	}
 
-	return ASC->HasMatchingGameplayTag(TagToCheck);
+	return false;
 }
 
 void URswFunctionLibrary::BP_DoesActorHaveTag(AActor* InActor, FGameplayTag TagToCheck, ERswConfirmType& OutConfirmType)
@@ -77,10 +95,22 @@ UPawnCombatComponent* URswFunctionLibrary::BP_GetPawnCombatComponentFromActor(AA
 
 bool URswFunctionLibrary::IsTargetPawnHostile(APawn* QueryPawn, APawn* TargetPawn)
 {
-	check(QueryPawn && TargetPawn);
+	if (!QueryPawn || !TargetPawn)
+	{
+		return false;
+	}
 
-	IGenericTeamAgentInterface* QueryTeamAgent = Cast<IGenericTeamAgentInterface>(QueryPawn->GetController());
-	IGenericTeamAgentInterface* TargetTeamAgent = Cast<IGenericTeamAgentInterface>(TargetPawn->GetController());
+	const IGenericTeamAgentInterface* QueryTeamAgent = Cast<const IGenericTeamAgentInterface>(QueryPawn);
+	if (!QueryTeamAgent)
+	{
+		QueryTeamAgent = Cast<const IGenericTeamAgentInterface>(QueryPawn->GetController());
+	}
+
+	const IGenericTeamAgentInterface* TargetTeamAgent = Cast<const IGenericTeamAgentInterface>(TargetPawn);
+	if (!TargetTeamAgent)
+	{
+		TargetTeamAgent = Cast<const IGenericTeamAgentInterface>(TargetPawn->GetController());
+	}
 
 	if (QueryTeamAgent && TargetTeamAgent)
 	{
@@ -149,6 +179,11 @@ bool URswFunctionLibrary::ApplyGameplayEffectSpecHandleToTargetActor(AActor* InI
 {
 	URswAbilitySystemComponent* SourceASC = NativeGetRswASCFromActor(InInstigator);
 	URswAbilitySystemComponent* TargetASC = NativeGetRswASCFromActor(InTargetActor);
+
+	if (!SourceASC || !TargetASC || !InSpecHandle.IsValid())
+	{
+		return false;
+	}
 
 	FActiveGameplayEffectHandle ActiveGameplayEffectHandle = SourceASC->ApplyGameplayEffectSpecToTarget(*InSpecHandle.Data, TargetASC);
 
@@ -289,7 +324,7 @@ void URswFunctionLibrary::ServerTravel(const UObject* WorldContextObject, TSoftO
 	int32 DotIndex;
 	if (Path.FindChar('.', DotIndex))
 	{
-		Path = Path.Left(DotIndex); // È¥µô .MyMap ºó×º
+		Path = Path.Left(DotIndex); // åŽ»æŽ‰ .MyMap åŽç¼€
 	}
 
 	WorldContextObject->GetWorld()->ServerTravel(Path + TEXT("?listen"));

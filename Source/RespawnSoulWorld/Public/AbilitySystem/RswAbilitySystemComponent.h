@@ -28,4 +28,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Warrior|Ability")
 	bool TryActivateAbilityByTag(FGameplayTag AbilityTagToActivate);
 
+	UFUNCTION(BlueprintCallable, Category = "Rsw|Ability")
+	void SendGameplayEventToSelfAndServer(FGameplayTag EventTag);
+
+protected:
+	UFUNCTION(Server, Reliable)
+	void ServerSendGameplayEvent(FGameplayTag EventTag);
 };

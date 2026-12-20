@@ -47,8 +47,7 @@ void URswAbilitySystemComponent::OnAbilityInputReleased(const FGameplayTag& InIn
     {
         if (InInputTag.MatchesTag(RswGameplayTags::InputTag_SpecialCharacterAbility_Charge) && AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InInputTag) && AbilitySpec.IsActive())
         {
-            FGameplayEventData PayLoad{};
-            UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(GetOwnerActor(), RswGameplayTags::Player_Event_Released_ChargeKey, PayLoad);
+            SendGameplayEventToSelfAndServer(RswGameplayTags::Player_Event_Released_ChargeKey);
         }
         else if (AbilitySpec.GetDynamicSpecSourceTags().HasTagExact(InInputTag) && AbilitySpec.IsActive())
         {
@@ -129,4 +128,41 @@ bool URswAbilitySystemComponent::TryActivateAbilityByTag(FGameplayTag AbilityTag
         }
     }
     return false;
+}
+
+void URswAbilitySystemComponent::SendGameplayEventToSelfAndServer(FGameplayTag EventTag)
+{
+    if (!EventTag.IsValid())
+    {
+        return;
+    }
+
+    FGameplayEventData Payload;
+    Payload.EventTag = EventTag;
+    Payload.Instigator = GetAvatarActor();
+    Payload.Target = GetAvatarActor();
+
+    // Trigger locally first (Listen Server authority or Owning Client prediction)
+    HandleGameplayEvent(EventTag, &Payload);
+
+    // Forward client input events to the server
+    if (!IsOwnerActorAuthoritative())
+    {
+        ServerSendGameplayEvent(EventTag);
+    }
+}
+
+void URswAbilitySystemComponent::ServerSendGameplayEvent_Implementation(FGameplayTag EventTag)
+{
+    if (!EventTag.IsValid())
+    {
+        return;
+    }
+
+    FGameplayEventData Payload;
+    Payload.EventTag = EventTag;
+    Payload.Instigator = GetAvatarActor();
+    Payload.Target = GetAvatarActor();
+
+    HandleGameplayEvent(EventTag, &Payload);
 }

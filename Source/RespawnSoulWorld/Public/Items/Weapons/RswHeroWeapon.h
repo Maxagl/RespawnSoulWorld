@@ -9,13 +9,15 @@
 #include "RswHeroWeapon.generated.h"
 
 /**
- * 
+ *
  */
 UCLASS()
 class RESPAWNSOULWORLD_API ARswHeroWeapon : public ARswWeaponBase
 {
 	GENERATED_BODY()
 public:
+	ARswHeroWeapon();
+
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "WeaponData")
 	FRswHeroWeaponData HeroWeaponData;
 

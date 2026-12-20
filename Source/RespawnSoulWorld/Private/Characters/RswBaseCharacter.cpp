@@ -6,6 +6,7 @@
 #include "AbilitySystem/RswAbilitySystemComponent.h"
 #include "AbilitySystem/RswAttributeSet.h"
 #include "MotionWarpingComponent.h"
+#include "Net/UnrealNetwork.h"
 // Sets default values
 ARswBaseCharacter::ARswBaseCharacter()
 {
@@ -31,6 +32,23 @@ UPawnCombatComponent* ARswBaseCharacter::GetPawnCombatComponent() const
 UPawnUIComponent* ARswBaseCharacter::GetPawnUIComponent() const
 {
     return nullptr;
+}
+
+FGenericTeamId ARswBaseCharacter::GetGenericTeamId() const
+{
+    return FGenericTeamId(TeamId);
+}
+
+void ARswBaseCharacter::SetGenericTeamId(const FGenericTeamId& NewTeamID)
+{
+    TeamId = NewTeamID.GetId();
+}
+
+void ARswBaseCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+    Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+    DOREPLIFETIME(ARswBaseCharacter, TeamId);
 }
 
 void ARswBaseCharacter::FakeDie()

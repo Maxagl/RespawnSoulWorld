@@ -10,7 +10,7 @@
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnChargeRelease);
 
 /**
- * 
+ *
  */
 UCLASS()
 class RESPAWNSOULWORLD_API UAbilityTask_WaitChargeRelease : public UAbilityTask
@@ -18,7 +18,7 @@ class RESPAWNSOULWORLD_API UAbilityTask_WaitChargeRelease : public UAbilityTask
 	GENERATED_BODY()
 
 public:
-	UFUNCTION(BlueprintCallable, Category = "Ability|Tasks", meta = (DisplayName = "Wait Charge Releas", HidePin = "OwningAbility", DefaultToSelf="OwningAbility"))
+	UFUNCTION(BlueprintCallable, Category = "Ability|Tasks", meta = (DisplayName = "Wait Charge Release", HidePin = "OwningAbility", DefaultToSelf="OwningAbility"))
 	static UAbilityTask_WaitChargeRelease* WaitChargeRelease(UGameplayAbility* OwningAbility, FGameplayTag GameplayTag);
 
 	//~ Begin UGameplayTask Interface
@@ -26,7 +26,7 @@ public:
 	virtual void OnDestroy(bool bInOwnerFinished) override;
 	//~ End UGameplayTask Interface
 
-	/** 蓝图可绑定的回调 */
+	/** 钃濆浘鍙粦瀹氱殑鍥炶皟 */
 	UPROPERTY(BlueprintAssignable)
 	FOnChargeRelease OnChargeReleased;
 

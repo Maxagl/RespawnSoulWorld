@@ -13,20 +13,30 @@ UAbilityTask_WaitChargeRelease* UAbilityTask_WaitChargeRelease::WaitChargeReleas
 
 void UAbilityTask_WaitChargeRelease::Activate()
 {
+	if (!AbilitySystemComponent.IsValid())
+	{
+		return;
+	}
+
 	FGameplayEventMulticastDelegate& Delegate = AbilitySystemComponent->GenericGameplayEventCallbacks.FindOrAdd(CachedTag);
-	DelegateHandle =  Delegate.AddUObject(this, &ThisClass::ChargeReleased);
+	DelegateHandle = Delegate.AddUObject(this, &ThisClass::ChargeReleased);
 }
 
 void UAbilityTask_WaitChargeRelease::OnDestroy(bool bInOwnerFinished)
 {
-	FGameplayEventMulticastDelegate& Delegate = AbilitySystemComponent->GenericGameplayEventCallbacks.FindOrAdd(CachedTag);
-
-	Delegate.Remove(DelegateHandle);
+	if (AbilitySystemComponent.IsValid())
+	{
+		FGameplayEventMulticastDelegate& Delegate = AbilitySystemComponent->GenericGameplayEventCallbacks.FindOrAdd(CachedTag);
+		Delegate.Remove(DelegateHandle);
+	}
 
 	Super::OnDestroy(bInOwnerFinished);
 }
 
 void UAbilityTask_WaitChargeRelease::ChargeReleased(const FGameplayEventData* InPayload)
 {
-	OnChargeReleased.Broadcast();
+	if (ShouldBroadcastAbilityTaskDelegates())
+	{
+		OnChargeReleased.Broadcast();
+	}
 }

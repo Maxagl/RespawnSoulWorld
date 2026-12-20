@@ -3,6 +3,11 @@
 
 #include "Items/Weapons/RswHeroWeapon.h"
 
+ARswHeroWeapon::ARswHeroWeapon()
+{
+	bReplicates = true;
+}
+
 void ARswHeroWeapon::AssignGrantedAbilitySpecHandles(const TArray<FGameplayAbilitySpecHandle>& InSpecHandles)
 {
     GrantedAbilitySpecHandles = InSpecHandles;

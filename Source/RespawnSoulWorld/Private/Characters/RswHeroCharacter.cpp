@@ -63,6 +63,8 @@ ARswHeroCharacter::ARswHeroCharacter()
 	HeroCombatComponent->SetIsReplicated(true);
 
 	HeroUIComponent = CreateDefaultSubobject<UHeroUIComponent>(TEXT("HeroUIComponent"));
+
+	TeamId = 0;
 }
 
 UPawnCombatComponent* ARswHeroCharacter::GetPawnCombatComponent() const
@@ -342,24 +344,21 @@ void ARswHeroCharacter::Input_SwitchTargetTriggered(const FInputActionValue& Inp
 
 void ARswHeroCharacter::Input_SwitchTargetCompleted(const FInputActionValue& InputActionValue)
 {
-	FGameplayEventData Data;
-
-	UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(
-		this,
-		SwitchDirection.X > 0.f ? RswGameplayTags::Player_Event_SwitchTarget_Right : RswGameplayTags::Player_Event_SwitchTarget_Left,
-		Data
-	);
+	if (URswAbilitySystemComponent* ASC = GetRswAbilitySystemComponent())
+	{
+		const FGameplayTag SwitchEventTag = SwitchDirection.X > 0.f
+			? RswGameplayTags::Player_Event_SwitchTarget_Right
+			: RswGameplayTags::Player_Event_SwitchTarget_Left;
+		ASC->SendGameplayEventToSelfAndServer(SwitchEventTag);
+	}
 }
 
 void ARswHeroCharacter::Input_PickUpStonesStarted(const FInputActionValue& InputActionValue)
 {
-	FGameplayEventData Data;
-
-	UAbilitySystemBlueprintLibrary::SendGameplayEventToActor(
-		this,
-		RswGameplayTags::Player_Event_ConsumeStones,
-		Data
-	);
+	if (URswAbilitySystemComponent* ASC = GetRswAbilitySystemComponent())
+	{
+		ASC->SendGameplayEventToSelfAndServer(RswGameplayTags::Player_Event_ConsumeStones);
+	}
 }
 
 void ARswHeroCharacter::Input_EnterDoorStarted(const FInputActionValue& InputActionValue)
@@ -385,12 +384,18 @@ void ARswHeroCharacter::Input_UseCampfire(const FInputActionValue& InputActionVa
 
 void ARswHeroCharacter::Input_AbilityInputPressed(FGameplayTag InInputTag)
 {
-	GetRswAbilitySystemComponent()->OnAbilityInputPressed(InInputTag);
+	if (URswAbilitySystemComponent* ASC = GetRswAbilitySystemComponent())
+	{
+		ASC->OnAbilityInputPressed(InInputTag);
+	}
 }
 
 void ARswHeroCharacter::Input_AbilityInputReleased(FGameplayTag InInputTag)
 {
-	GetRswAbilitySystemComponent()->OnAbilityInputReleased(InInputTag);
+	if (URswAbilitySystemComponent* ASC = GetRswAbilitySystemComponent())
+	{
+		ASC->OnAbilityInputReleased(InInputTag);
+	}
 }
 
 void ARswHeroCharacter::TriggerCampFireEffect()

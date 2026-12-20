@@ -26,6 +26,7 @@
 ARswEnemyCharacter::ARswEnemyCharacter()
 {
     AutoPossessAI = EAutoPossessAI::PlacedInWorldOrSpawned;
+    TeamId = 1;
 
     bUseControllerRotationPitch = false;
     bUseControllerRotationRoll = false;

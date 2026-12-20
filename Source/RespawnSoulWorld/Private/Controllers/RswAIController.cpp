@@ -33,8 +33,16 @@ ARswAIController::ARswAIController(const FObjectInitializer& ObjectInitializer)
 ETeamAttitude::Type ARswAIController::GetTeamAttitudeTowards(const AActor& Other) const
 {
 	const APawn* PawnToCheck = Cast<const APawn>(&Other);
+	if (!PawnToCheck)
+	{
+		return ETeamAttitude::Neutral;
+	}
 
-	const IGenericTeamAgentInterface* OtherTeamAgent = Cast<IGenericTeamAgentInterface>(PawnToCheck->GetController());
+	const IGenericTeamAgentInterface* OtherTeamAgent = Cast<const IGenericTeamAgentInterface>(PawnToCheck);
+	if (!OtherTeamAgent)
+	{
+		OtherTeamAgent = Cast<const IGenericTeamAgentInterface>(PawnToCheck->GetController());
+	}
 
 	if (OtherTeamAgent && OtherTeamAgent->GetGenericTeamId() < GetGenericTeamId())
 	{
@@ -67,7 +75,7 @@ void ARswAIController::BeginPlay()
 	}
 }
 
-// µÚÒ»´Î½øÈë£¬ºÍÏú»ÙÀë¿ªµÄÊ±ºò¶¼»á´¥·¢
+// ç¬¬ä¸€æ¬¡è¿›å…¥ï¼Œå’Œé”€æ¯ç¦»å¼€çš„æ—¶å€™éƒ½ä¼šè§¦å‘
 void ARswAIController::OnEnemyPerceptionUpdated(AActor* Actor, FAIStimulus Stimulus)
 {
 	if (UBlackboardComponent* BlackboardComponent = GetBlackboardComponent())
